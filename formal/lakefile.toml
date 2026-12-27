@@ -1,0 +1,12 @@
+name = "p71"
+version = "1.0.0"
+defaultTargets = ["P71"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "0df444a360eaa60ab8c11dca51a86af692955474"
+
+[[lean_lib]]
+name = "P71"
+roots = ["P71Basic", "P71Rank", "P71Ends", "P71Optimal", "P71Count", "P71Prefix", "P71Labels", "P71Domain", "P71Calibration", "P71", "Contracts", "FixedGraph", "FreeEdges"]

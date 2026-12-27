@@ -1,0 +1,217 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[a4paper,hmargin=22mm,vmargin=21mm]{geometry}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Maximum linear arrangements of connected graphs with a prescribed number of edges},pdfauthor={Bowen Zuo and Xiaojuan Luo}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\pos}[1]{(#1)_+}
+
+\title{\vspace{-2em}Maximum linear arrangements of connected graphs\\with a prescribed number of edges}
+\author{Bowen Zuo\quad and\quad Xiaojuan Luo\thanks{Corresponding author.}\\[3pt]
+\small East China University of Science and Technology\\
+\small\texttt{blackwhitez246@gmail.com}\quad\texttt{luoxj@ecust.edu.cn}}
+\date{27 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+How long can the edges of a connected graph be in total when its vertices
+occupy distinct positions on a line and its order and size are prescribed?
+We give the maximum, describe all attaining edge sets, and count them on
+the fixed positions. For each $1\le i<n$, exactly $\max(0,n-2i)$ positions are incident to no possible edge of length at least $n-i$. Reserving enough edges for these positions gives
+bounds that a single graph attains simultaneously. The remaining choices
+separate by length, even when some edges are required or forbidden.
+\end{abstract}
+
+\section{The extremal problem}
+Write $[n]=\{1,\ldots,n\}$ and $xy=\{x,y\}$ for $x<y$. Throughout,
+$n\ge2$ and $n-1\le m\le\binom n2$ are integers.
+For each connected simple graph $([n],E)$ with $m$ edges let
+\[
+ w(E)=\sum_{xy\in E}(y-x).
+\]
+We seek the largest value $M(n,m)$ and the number $N(n,m)$ of edge sets
+attaining it. Two distinct sets related by reflection count separately.
+Every graph together with a bijective labeling induces one such position
+set. This allows both graph and labeling to vary.
+
+For trees, Ferrer-i-Cancho, G\'omez-Rodr\'iguez and Esteban
+\cite[Theorem~1]{trees} maximize the sum by rooting at position~1 and
+choosing longest possible parent edges. Xu \cite[Lemmas 2.1, 2.3, 2.4 and
+Theorem~4.1]{xu} gives the sharp upper bound and extremal graphs in the
+unicyclic case by deleting a short cycle edge. Those cases have $m=n-1$
+and $m=n$, respectively. Our question allows every edge budget and asks
+for the multiplicity on fixed positions. A maximizing tree inside an
+optimal graph need not be unique, so counting choices of such a tree
+can overcount the edge sets.
+
+\section{A rule for each length}
+For $1\le i\le n-1$ the layer of length $n-i$ and its distinguished
+edges are
+\[
+ L_i=\{\{j,j+n-i\}:1\le j\le i\},\qquad
+ D_i=\{\{1,n-i+1\},\{i,n\}\},\qquad b_i=|D_i|=\min(2,i).
+\]
+In particular $D_1$ consists of a single edge.
+Put $x_+=\max(x,0)$ and define
+\begin{align*}
+ T_i&=\binom{i+1}{2},& h_i&=\pos{n-2i},& r_i&=n-1-h_i,\\
+ U_i&=\min(T_i,m-h_i),& t_i&=U_i-U_{i-1},&d_i&=r_i-r_{i-1},
+\end{align*}
+with $T_0=r_0=U_0=0$.
+
+\begin{theorem}\label{main}
+The maximum total length is
+\[
+ M(n,m)=\sum_{i=1}^{n-1} U_i.
+\]
+All maximizing sets and only those sets are obtained by independently
+selecting $S_i\subseteq L_i$ with $|S_i|=t_i$ and $|S_i\cap D_i|\ge d_i$
+and taking their union. Moreover
+\[
+ N(n,m)=\prod_{i=1}^{n-1}
+    \sum_{j=d_i}^{\min(b_i,t_i)}
+       \binom{b_i}{j}\binom{i-b_i}{t_i-j},
+\]
+where a binomial coefficient vanishes if its lower argument exceeds its upper one.
+\end{theorem}
+
+\begin{proof}
+\emph{Threshold bounds.}
+Let $P_i=\bigcup_{\ell\le i}L_\ell$ and
+$B_i=[i]\cup\{n-i+1,\ldots,n\}$. All edges of $P_i$ have both ends
+in $B_i$. Each vertex of $B_i$ is incident to an edge of $P_i$ to
+one of $1,n$, and $1n\in P_i$. Thus $P_i$ connects $B_i$ and leaves
+$h_i$ isolated positions. Also $|P_i|=T_i$.
+
+For a feasible $E$ put $A_i=|E\cap P_i|$. If $E\cap P_i$ has $c$
+components on $B_i$, including isolated vertices, it has $c+h_i$
+components overall. Each remaining edge reduces this count by at most one.
+Consequently
+\[
+ m-A_i\ge c+h_i-1\ge h_i,\qquad A_i\le U_i.
+\]
+When $A_i=U_i$, the selected prefix connects $B_i$. Indeed, either
+$A_i=T_i$, so it is all of $P_i$, or $A_i=m-h_i$, forcing $c=1$.
+An edge of length $n-j$ contributes once to each of $A_j,\ldots,A_{n-1}$.
+It follows that $w(E)=\sum_i A_i\le\sum_i U_i$. Equality requires
+every threshold to be tight.
+
+\emph{Feasibility of the quotas.}
+The first increment $d_1$ is one. For $2\le i\le\lfloor n/2\rfloor$
+it is two. If $n$ is odd there is one further increment of one at
+$i=(n+1)/2$. All remaining increments vanish.
+Thus $d_i\le b_i$. Set $k=m-(n-1)$ and $q_i=T_i-r_i$, including $q_0=0$.
+Then $q_i-q_{i-1}=i-d_i\ge0$ and
+\[
+ U_i=r_i+\min(k,q_i),\qquad
+ t_i=d_i+\min(k,q_i)-\min(k,q_{i-1}).
+\]
+The difference of the minima lies between zero and $i-d_i$.
+Hence $d_i\le t_i\le i$, even when the budget cuts through a layer.
+We can choose $d_i$ distinguished edges first and fill the other slots.
+
+\emph{Simultaneous attainment.}
+The first layer joins $1$ to $n$. At each subsequent step up to
+$\lfloor n/2\rfloor$, the new positions $i,n-i+1$ are distinct.
+In $P_i$ the only possible neighbor of $i$ is $n$, since $i-1<n-i$
+and a step of length at least $n-i$ to the right must reach $n$.
+Symmetrically the only neighbor of $n-i+1$ is $1$. The rule includes
+both edges, also for the last pair when $n$ is even.
+
+When $n=2a+1$, step $a+1$ introduces only the midpoint $a+1$.
+Its possible neighbors are precisely $1,n$. One of the two edges
+suffices, and both may be taken if the quota permits. Later steps
+introduce no new positions. Induction now shows that every allowed
+sequence connects each $B_i$ at its step. Its prefix size is $U_i$ by
+telescoping. The last prefix has $U_{n-1}=m$ edges, so the union
+is feasible and attains every bound.
+
+\emph{Necessity and multiplicity.}
+Conversely, an optimal set attains every bound because all deficits
+are nonnegative and their sum is zero. Differences give the layer
+sizes, and connectivity on each $B_i$ forces the distinguished edges
+just described. The inverse to union reads $S_i=E\cap L_i$, since
+$xy$ has unique index $n-(y-x)$. In layer $i$, split by the actual
+number $j$ of distinguished edges chosen. Choosing those $j$ and the
+other $t_i-j$ edges gives the two binomial factors. The classes are
+disjoint, including the case where both midpoint edges are present.
+Independence of the layers gives the product.
+\end{proof}
+
+\section{Prescribing edges and labels}
+\begin{corollary}\label{constraints}
+Let $F,R$ be disjoint sets of required and forbidden edges on $[n]$.
+Put $F_i=F\cap L_i$, $W_i=L_i\setminus(F\cup R)$ and $s_i=t_i-|F_i|$.
+A maximizing set containing $F$ and avoiding $R$ exists exactly when,
+for every $i$,
+\[
+ 0\le s_i\le |W_i|,\qquad
+ \pos{d_i-|F_i\cap D_i|}\le\min(s_i,|W_i\cap D_i|).
+\]
+\end{corollary}
+\begin{proof}
+The available slots and distinguished edges give the necessary inequalities.
+Conversely, in each layer first fill the deficit in distinguished edges,
+then fill any remaining slots from the unused part of $W_i$.
+Theorem~\ref{main} applies to these choices together.
+In particular, a fully specified prefix extends exactly when every
+specified layer already satisfies the rule.
+\end{proof}
+
+For any connected simple graph $G$ on $n$ vertices with exactly $m$ edges
+and any bijection $\sigma:V(G)\to[n]$, write $E_\sigma$ for the image
+edge set. Relabeling preserves edge count and paths, and its inverse
+recovers the original graph. The sum of absolute label differences is
+$w(E_\sigma)$. Thus, for this fixed connected $G$, its maximum over
+bijections equals $M(n,m)$ exactly when some $\sigma$ gives a set satisfying
+the layer rule. The maximum exists since the set of labelings is finite
+and nonempty. The formula for $N$ counts position sets once regardless of
+how many graph-labeling pairs produce them.
+
+\section{Boundary cases and a counting example}
+For $n=2$ the only edge gives $M=N=1$. For the complete graph every
+layer is full, so $M=\sum_i T_i=\binom{n+1}{3}$ and $N=1$.
+For trees $k=0$. Writing $a=\lfloor n/2\rfloor$, the first $a$ bounds
+are the odd numbers from $1$ to $2a-1$, and the rest are $n-1$. Hence
+\[
+ M(n,n-1)=a^2+(n-1-a)(n-1)
+ =\left\lfloor\frac{3(n-1)^2+1}{4}\right\rfloor .
+\]
+The count is one for even $n$ and two for odd $n$, where either
+midpoint edge may be used.
+
+For $m=n$ and $n\ge5$, $q_1=q_2=0$ and $q_3\ge1$.
+Only the third quota increases, by one, so the value increases by $n-3$.
+For $n\ge6$ this fills the third layer, leaving the tree count unchanged.
+For $n=5$, all three optimal sets contain $15,14,25$ and choose two
+of $13,24,35$. Each weighs $14$. The two choices containing $24$ give
+a four-cycle with a leaf. The other choice gives a triangle with leaves
+on different vertices, in agreement with \cite[Remark~4.2]{xu}.
+This last set contains both optimal position trees, whereas each of the
+other two contains just one. Counting by optimal tree witnesses gives
+four occurrences for three sets.
+
+\paragraph{Verification.}
+The accompanying Lean project proves Theorem~\ref{main},
+Corollary~\ref{constraints} and the fixed-graph criterion in
+\texttt{P71.solution}, \texttt{P71.free\_edges} and
+\texttt{P71.fixed\_graph}. Its necessity argument uses the weaker fact
+that no outer vertex is isolated at a tight threshold, which already
+forces the required edges. The small graph descriptions above are
+direct inspections. The proofs do not depend on external computations.
+
+\paragraph{Contributions.}
+Bowen Zuo provided the ideas, decisions and methods and coordinated the
+research. Xiaojuan Luo supervised the research direction. AI assisted
+with code writing and related work.
+\begin{thebibliography}{9}
+\bibitem{trees} R. Ferrer-i-Cancho, C. G\'omez-Rodr\'iguez and J. L. Esteban.
+The variation of the sum of edge lengths in linear arrangements of trees.
+\href{https://arxiv.org/abs/2006.14069v3}{arXiv:2006.14069v3} (2021).
+\bibitem{xu} M. Xu. Tight bounds and extremal structures for the maximum
+linear arrangement of unicyclic graphs.
+\href{https://arxiv.org/abs/2612.36537v1}{arXiv:2612.36537v1} (2026).
+\end{thebibliography}
+\end{document}
