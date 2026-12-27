@@ -1,0 +1,52 @@
+2026-12-27T14:19:16.551571+00:00 lake --no-cache --wfail --packages=.lake/views.json env leanchecker --verbose P71Basic
+replaying P71Basic
+
+exit 0
+2026-12-27T14:19:19.518768+00:00 lake --no-cache --wfail --packages=.lake/views.json env leanchecker --verbose P71Rank
+replaying P71Rank
+
+exit 0
+2026-12-27T14:19:22.221926+00:00 lake --no-cache --wfail --packages=.lake/views.json env leanchecker --verbose P71Ends
+replaying P71Ends
+
+exit 0
+2026-12-27T14:19:25.118028+00:00 lake --no-cache --wfail --packages=.lake/views.json env leanchecker --verbose P71Optimal
+replaying P71Optimal
+
+exit 0
+2026-12-27T14:19:27.676733+00:00 lake --no-cache --wfail --packages=.lake/views.json env leanchecker --verbose P71Count
+replaying P71Count
+
+exit 0
+2026-12-27T14:19:30.409688+00:00 lake --no-cache --wfail --packages=.lake/views.json env leanchecker --verbose P71Prefix
+replaying P71Prefix
+
+exit 0
+2026-12-27T14:19:33.108753+00:00 lake --no-cache --wfail --packages=.lake/views.json env leanchecker --verbose P71Labels
+replaying P71Labels
+
+exit 0
+2026-12-27T14:19:35.805050+00:00 lake --no-cache --wfail --packages=.lake/views.json env leanchecker --verbose P71Domain
+replaying P71Domain
+
+exit 0
+2026-12-27T14:19:38.623331+00:00 lake --no-cache --wfail --packages=.lake/views.json env leanchecker --verbose P71Calibration
+replaying P71Calibration
+
+exit 0
+2026-12-27T14:19:41.735365+00:00 lake --no-cache --wfail --packages=.lake/views.json env leanchecker --verbose P71
+replaying P71
+
+exit 0
+2026-12-27T14:19:44.843492+00:00 lake --no-cache --wfail --packages=.lake/views.json env leanchecker --verbose Contracts
+replaying Contracts
+
+exit 0
+2026-12-27T14:19:47.554705+00:00 lake --no-cache --wfail --packages=.lake/views.json env leanchecker --verbose FixedGraph
+replaying FixedGraph
+
+exit 0
+2026-12-27T14:19:50.183987+00:00 lake --no-cache --wfail --packages=.lake/views.json env leanchecker --verbose FreeEdges
+replaying FreeEdges
+
+exit 0

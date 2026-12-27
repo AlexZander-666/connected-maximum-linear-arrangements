@@ -1,0 +1,112 @@
+{
+  "arch": "aarch64",
+  "build_log_sha256": "614f6fca1e05507a45c78c6c66b55f2b21ac30031596d95392008a90292afd2d",
+  "claims": [
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "canonical_declaration": "P71.MainStatement",
+      "claim_id": "layer-optimum",
+      "lean_file": "formal/Contracts.lean",
+      "natural_statement": "For every n >= 2 and n-1 <= m <= n(n-1)/2, the greatest total length of a connected simple m-edge graph on [n] is the sum of U_i in Theorem 1. Its maximizing edge sets are precisely the sets satisfying every layer quota and endpoint minimum there, and their cardinality is the stated product of binomial sums.",
+      "proof_declaration": "P71.main_checked",
+      "statement_hash": "bb4a2c4ceeacbd3e8773d6ca4f06c1e22476c11072d1a05fe0098200c628d083"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "canonical_declaration": "P71.ExtensionStatement",
+      "claim_id": "prescribed-edges",
+      "lean_file": "formal/Contracts.lean",
+      "natural_statement": "For the same n,m and any forced set F contained in an allowed set W of position edges, one maximizing set lies between F and W by inclusion if and only if every layer satisfies Room for its forced and allowed subsets. Here W includes F. Corollary 2 uses the equivalent undecided-edge form.",
+      "proof_declaration": "P71.extension_checked",
+      "statement_hash": "49e80045f8a6fa96673ffd8a88cc27355277dbd11e82c512e7df69303c5be404"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "canonical_declaration": "P71.LabelStatement",
+      "claim_id": "labeled-graphs",
+      "lean_file": "formal/Contracts.lean",
+      "natural_statement": "For n >= 2, 0 <= m <= n choose 2, any finite vertex type, any bijection to [n] and any simple graph, the graph is connected with exactly m edges and the arrangement attains the threshold sum if and only if the image edge set satisfies the layer pattern.",
+      "proof_declaration": "P71.labels_checked",
+      "statement_hash": "64941994a31fe51ff4708e09d76bcc2ef95639d67463267a6e400bac01b3d3f0"
+    }
+  ],
+  "clean_build": true,
+  "dependency_commits": {
+    "Cli": "6130a47896ce867c6a4a55373441e59e565bad0f",
+    "LeanSearchClient": "5f4d51b81cbd3f6b32b156bfad9056621a040404",
+    "Qq": "92c15be17b7caf78c2ad767ec40f89052d908d81",
+    "aesop": "3448c0bcc5ce01b2d1546e483ec3620e32df3d0e",
+    "batteries": "4488d40d070b9700d4d5a6aa342f0d40c31b2a2d",
+    "importGraph": "16f02aa7642864af59f1ff0e384a015994db9118",
+    "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "plausible": "b7eb3304aeae834b12dda98993a37f6a41f6f0bb",
+    "proofwidgets": "4be2e3d5087eeb272cf5a8853b8f9dd025ef5957"
+  },
+  "exit_code": 0,
+  "external_computational_certificate": {
+    "depends_on_external_certificate": false,
+    "reason": "All three targets are proved in Lean. The examples and negative controls are outside the proof dependencies.",
+    "status": "PASS"
+  },
+  "host": "spark-8f40",
+  "kernel_log": "evidence/kernel.log",
+  "kernel_log_sha256": "5849c088f69a6dfe709fe13e5a8d1330c4c4011bd920dfb02ac65af0e6c32735",
+  "local_replay_modules": [
+    "P71Basic",
+    "P71Rank",
+    "P71Ends",
+    "P71Optimal",
+    "P71Count",
+    "P71Prefix",
+    "P71Labels",
+    "P71Domain",
+    "P71Calibration",
+    "P71",
+    "Contracts",
+    "FixedGraph",
+    "FreeEdges"
+  ],
+  "mode": "Fresh original modules, prebuilt locked dependencies via Lake views. See README for cache trust boundary. Single CPU, Linux, Python 3.12.3",
+  "project_module_count": 13,
+  "project_source_sha256": {
+    "P71Audit.lean": "a56d3a360902ef019491cdcfef031cec1d3fe066941a2d702752a54057a5078d",
+    "audit.py": "81540602abdc2c26e33573fec48ce704df6a99542adeace484d8602ae1379bdf",
+    "controls.py": "5c5f7591634518a58fee256b2ccc1f13a9ff3c17dcbbe05be77220776eb1c611",
+    "formal/Contracts.lean": "bfd3c0677eb0513e61dd3b0448349d6ca3538537edd5fa890dd341ebff9bf4a1",
+    "formal/FixedGraph.lean": "c21d14429d81bf13a8d82633c996e0999d97af02787f28583105efcec55fee59",
+    "formal/FreeEdges.lean": "610e181d5b0827d21230f967c16fce60c5c9492a97f742fa833f9b6cfc21f728",
+    "formal/P71.lean": "67d84f517978d88e5809b77eff6c30a9a8b54e48d522610b918d30e97597a1e9",
+    "formal/P71Basic.lean": "743e55fdb969885629e1e42d7895024d675551f732b20243394a01d9600b77c6",
+    "formal/P71Calibration.lean": "06ae77b178b941cbf10edf8322ca6589f9aeff88898982820d3216a61a523c81",
+    "formal/P71Count.lean": "9990504cde52fee107e7914d8d4a73607710f2df5d78ce3d617cf0ad46df4df4",
+    "formal/P71Domain.lean": "7698f3628a18b73d49c43b89fe8f6fac9e9ee3c49f0f2cb157befed33a927b30",
+    "formal/P71Ends.lean": "d2fa7e4f7bb1f8520811fccac93239650eb775cc2557b9bbfdee86fdd84b44a4",
+    "formal/P71Labels.lean": "b307b917876b9e02a55d0e74c05d074ccbea74441c7518e5370ac597539a8c17",
+    "formal/P71Optimal.lean": "8307c924d4204d99a07db4fcff992931c14dd16c201fe93d4a63a45250206ff6",
+    "formal/P71Prefix.lean": "59b6703ce4190ae64dd247dfd48a8c7c056ac5307fb0b50188f904de674c93f1",
+    "formal/P71Rank.lean": "ee8837b270d4c06904265e461625ac151c952b10afaed3f995b6f129ef4ab910",
+    "formal/lake-manifest.json": "c574b4c98a43475da0b816e97d7d46e147977dbfc3d51a4e318460f09a0d4d02",
+    "formal/lakefile.toml": "8ff3a96b7317600cb63cd107a4336c70c7e02aae068ee55d4ddb978d7eddbe9c",
+    "formal/lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
+    "replay.py": "013821a65daaefe4cf1ddd03a6483caa5be295bee33b6079550a58788c0962bc",
+    "solve.py": "5522700168a910c43ece868a601c011f4cae40ca157e74fe9dc0023317a1eb51",
+    "tests/Controls.lean": "b70f55b065597ef56fc61b6ad4d65bcd7632133f221f31725dad334ac6acce9b",
+    "verify.py": "5a27d4de99b628d0aaec5560027c1bc1a506d5459d8dee8f02f5bb46bc18a3e1"
+  },
+  "schema": "spark-local-lean-v1",
+  "source_commit": "4471f03ef71bbb48c77b18d4e8378b4ebbe1cbe7",
+  "source_repo": "AlexZander-666/connected-maximum-linear-arrangements",
+  "types_sha256": "67174d045051b11557bc3cb4b52bad544204366e07252182f1cd83487a443ca6"
+}

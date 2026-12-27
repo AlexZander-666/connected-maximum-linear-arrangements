@@ -1,0 +1,2 @@
+Verified 13 modules and 157 declarations
+verify.py exit_code=0

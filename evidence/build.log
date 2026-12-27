@@ -1,0 +1,542 @@
+2026-12-27T14:18:44.120855+00:00 lean --version
+Lean (version 4.33.1, aarch64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+
+exit 0
+2026-12-27T14:18:44.170457+00:00 lake --version
+Lake version 5.0.0-src+819816b (Lean version 4.33.1)
+
+exit 0
+2026-12-27T14:18:44.283550+00:00 lake --no-cache --wfail --packages=.lake/views.json build
+✔ [2/15] Built P71Basic (3.5s)
+✔ [3/15] Built P71Rank (2.5s)
+✔ [4/15] Built P71Ends (2.3s)
+✔ [5/15] Built P71Optimal (1.8s)
+✔ [6/15] Built P71Count (1.3s)
+✔ [7/15] Built P71Prefix (1.5s)
+✔ [8/15] Built P71Labels (2.5s)
+✔ [9/15] Built P71Domain (2.3s)
+✔ [10/15] Built P71Calibration (4.1s)
+✔ [11/15] Built P71 (3.4s)
+✔ [12/15] Built FreeEdges (1.4s)
+✔ [13/15] Built FixedGraph (1.3s)
+✔ [14/15] Built Contracts (1.4s)
+Build completed successfully (15 jobs).
+
+exit 0
+2026-12-27T14:19:13.797761+00:00 lake --no-cache --wfail --packages=.lake/views.json env lean -j1 -DwarningAsError=true ../P71Audit.lean
+@[reducible] def P71.Edge : Type :=
+ℕ × ℕ
+'P71.Edge' does not depend on any axioms
+@[reducible] def P71.Edges : Type :=
+Finset P71.Edge
+'P71.Edges' depends on axioms: [propext, Quot.sound]
+def P71.vertices : ℕ → Finset ℕ :=
+fun n => Finset.Icc 1 n
+'P71.vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.levels : ℕ → Finset ℕ :=
+fun n => Finset.Icc 1 (n - 1)
+'P71.levels' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.space : ℕ → P71.Edges :=
+fun n => {e ∈ P71.vertices n ×ˢ P71.vertices n | e.1 < e.2}
+'P71.space' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.span : P71.Edge → ℕ :=
+fun e => e.2 - e.1
+'P71.span' does not depend on any axioms
+def P71.weight : P71.Edges → ℕ :=
+fun E => ∑ e ∈ E, P71.span e
+'P71.weight' depends on axioms: [propext, Quot.sound]
+def P71.Linked : ℕ → P71.Edges → Prop :=
+fun n E => ∀ (f : ℕ → ℕ), (∀ e ∈ E, f e.1 = f e.2) → ∀ x ∈ P71.vertices n, f x = f 1
+'P71.Linked' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.Feasible : ℕ → ℕ → P71.Edges → Prop :=
+fun n m E => E ⊆ P71.space n ∧ Finset.card E = m ∧ P71.Linked n E
+'P71.Feasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.level : ℕ → P71.Edge → ℕ :=
+fun n e => n - P71.span e
+'P71.level' does not depend on any axioms
+def P71.layer : ℕ → ℕ → P71.Edges :=
+fun n i => Finset.image (fun j => (j, j + (n - i))) (Finset.Icc 1 i)
+'P71.layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.ends : ℕ → ℕ → P71.Edges :=
+fun n i => {(1, n - i + 1), (i, n)}
+'P71.ends' depends on axioms: [propext, Quot.sound]
+def P71.long : ℕ → ℕ → P71.Edges → Finset P71.Edge :=
+fun n i E => {e ∈ E | P71.level n e ≤ i}
+'P71.long' depends on axioms: [propext, Quot.sound]
+def P71.tri : ℕ → ℕ :=
+fun i => (i + 1).choose 2
+'P71.tri' does not depend on any axioms
+def P71.rankAt : ℕ → ℕ → ℕ :=
+fun n i => min n (2 * i) - 1
+'P71.rankAt' does not depend on any axioms
+def P71.need : ℕ → ℕ → ℕ :=
+fun n i => P71.rankAt n i - P71.rankAt n (i - 1)
+'P71.need' does not depend on any axioms
+def P71.cap : ℕ → ℕ → ℕ → ℕ :=
+fun n m i => min (P71.tri i) (m - (n - 2 * i))
+'P71.cap' does not depend on any axioms
+def P71.quota : ℕ → ℕ → ℕ → ℕ :=
+fun n m i => P71.cap n m i - P71.cap n m (i - 1)
+'P71.quota' does not depend on any axioms
+def P71.value : ℕ → ℕ → ℕ :=
+fun n m => ∑ i ∈ P71.levels n, P71.cap n m i
+'P71.value' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.Rule : ℕ → ℕ → ℕ → P71.Edges → Prop :=
+fun n m i S => S ⊆ P71.layer n i ∧ Finset.card S = P71.quota n m i ∧ P71.need n i ≤ Finset.card (S ∩ P71.ends n i)
+'P71.Rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.Pattern : ℕ → ℕ → P71.Edges → Prop :=
+fun n m E => E ⊆ P71.space n ∧ ∀ i ∈ P71.levels n, P71.Rule n m i (E ∩ P71.layer n i)
+'P71.Pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.Winner : ℕ → ℕ → P71.Edges → Prop :=
+fun n m E => P71.Feasible n m E ∧ P71.weight E = P71.value n m
+'P71.Winner' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.mem_vertices {n i : ℕ} : i ∈ P71.vertices n ↔ 1 ≤ i ∧ i ≤ n
+'P71.mem_vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.mem_levels {n i : ℕ} : i ∈ P71.levels n ↔ 1 ≤ i ∧ i < n
+'P71.mem_levels' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.mem_space {n : ℕ} {e : P71.Edge} : e ∈ P71.space n ↔ 1 ≤ e.1 ∧ e.1 < e.2 ∧ e.2 ≤ n
+'P71.mem_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.level_mem {n : ℕ} {e : P71.Edge} (he : e ∈ P71.space n) : P71.level n e ∈ P71.levels n
+'P71.level_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.mem_layer {n i : ℕ} {e : P71.Edge} (hi : i ∈ P71.levels n) : e ∈ P71.layer n i ↔ e ∈ P71.space n ∧ P71.level n e = i
+'P71.mem_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.layer_card (n i : ℕ) : Finset.card (P71.layer n i) = i
+'P71.layer_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.ends_sub {n i : ℕ} (hi : i ∈ P71.levels n) : P71.ends n i ⊆ P71.layer n i
+'P71.ends_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.ends_card {n i : ℕ} (hi : i ∈ P71.levels n) : Finset.card (P71.ends n i) = min 2 i
+'P71.ends_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.tri_succ (i : ℕ) : P71.tri (i + 1) = P71.tri i + (i + 1)
+'P71.tri_succ' depends on axioms: [propext]
+P71.tri_zero : P71.tri 0 = 0
+'P71.tri_zero' does not depend on any axioms
+P71.rank_step (n i : ℕ) : P71.rankAt n i ≤ P71.rankAt n (i + 1) ∧ P71.rankAt n (i + 1) ≤ P71.rankAt n i + min 2 (i + 1)
+'P71.rank_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.rank_tri (n i : ℕ) : P71.rankAt n i ≤ P71.tri i
+'P71.rank_tri' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.cap_form {n i m : ℕ} (hm : n - 1 ≤ m) (hi : i ∈ P71.levels n) :
+  P71.cap n m i = min (P71.tri i) (P71.rankAt n i + (m + 1 - n))
+'P71.cap_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.cap_zero (n m : ℕ) : P71.cap n m 0 = 0
+'P71.cap_zero' depends on axioms: [propext]
+P71.cap_add (n m i : ℕ) : P71.cap n m i + P71.quota n m (i + 1) = P71.cap n m (i + 1)
+'P71.cap_add' depends on axioms: [propext, Quot.sound]
+P71.quota_bounds {n i m : ℕ} (hm : n - 1 ≤ m) (hi : i ∈ P71.levels n) :
+  P71.need n i ≤ P71.quota n m i ∧ P71.quota n m i ≤ i ∧ P71.need n i ≤ min 2 i
+'P71.quota_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.cap_last {n m : ℕ} (hn : 2 ≤ n) (hm : m ≤ n.choose 2) : P71.cap n m (n - 1) = m
+'P71.cap_last' depends on axioms: [propext, Quot.sound]
+P71.long_zero {n : ℕ} {E : P71.Edges} (hs : E ⊆ P71.space n) : P71.long n 0 E = ∅
+'P71.long_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.long_last {n : ℕ} {E : P71.Edges} (hs : E ⊆ P71.space n) : P71.long n (n - 1) E = E
+'P71.long_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.long_step {n i : ℕ} {E : P71.Edges} (hs : E ⊆ P71.space n) (hi : i + 1 ∈ P71.levels n) :
+  (P71.long n (i + 1) E).card = (P71.long n i E).card + Finset.card (E ∩ P71.layer n (i + 1))
+'P71.long_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.long_space {n i : ℕ} (hi : i < n) : (P71.long n i (P71.space n)).card = P71.tri i
+'P71.long_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.weight_long {n : ℕ} {E : P71.Edges} (hs : E ⊆ P71.space n) :
+  P71.weight E = ∑ i ∈ P71.levels n, (P71.long n i E).card
+'P71.weight_long' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.color_bound {n : ℕ} {E : P71.Edges} (hc : P71.Linked n E) (F : P71.Edges) (f : ℕ → ℕ)
+  (h : ∀ e ∈ E, e ∉ F → f e.1 = f e.2) : (Finset.image f (P71.vertices n)).card ≤ Finset.card F + 1
+'P71.color_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.missed_bound {n i : ℕ} {E : P71.Edges} (hc : P71.Linked n E) (M : Finset ℕ) (hm : M ⊆ P71.vertices n)
+  (ho : ∃ x ∈ P71.vertices n, x ∉ M) (ha : ∀ e ∈ P71.long n i E, e.1 ∉ M ∧ e.2 ∉ M) :
+  (P71.long n i E).card + M.card ≤ Finset.card E
+'P71.missed_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.middle : ℕ → ℕ → Finset ℕ :=
+fun n i => Finset.Icc (i + 1) (n - i)
+'P71.middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.middle_card (n i : ℕ) : (P71.middle n i).card = n - 2 * i
+'P71.middle_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.middle_sub (n i : ℕ) : P71.middle n i ⊆ P71.vertices n
+'P71.middle_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.misses_middle {n i : ℕ} {E : P71.Edges} (hs : E ⊆ P71.space n) {e : P71.Edge} (he : e ∈ P71.long n i E) :
+  e.1 ∉ P71.middle n i ∧ e.2 ∉ P71.middle n i
+'P71.misses_middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.long_subset {n : ℕ} {E : P71.Edges} (hs : E ⊆ P71.space n) (i : ℕ) : P71.long n i E ⊆ P71.long n i (P71.space n)
+'P71.long_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.long_bound {n i m : ℕ} {E : P71.Edges} (hf : P71.Feasible n m E) (hi : i ∈ P71.levels n) :
+  (P71.long n i E).card ≤ P71.cap n m i
+'P71.long_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.tight_touches {n i m : ℕ} {E : P71.Edges} (hf : P71.Feasible n m E) (hi : i ∈ P71.levels n)
+  (ht : (P71.long n i E).card = P71.cap n m i) {x : ℕ} (hx : x ∈ P71.vertices n) (hout : x ≤ i ∨ n - i + 1 ≤ x) :
+  ∃ e ∈ P71.long n i E, e.1 = x ∨ e.2 = x
+'P71.tight_touches' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.need_outer {n i : ℕ} (hi : i ∈ P71.levels n) (ha : 2 * i ≤ n) : P71.need n i = min 2 i
+'P71.need_outer' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.need_middle {n i : ℕ} (hi : i ∈ P71.levels n) (ha : 2 * i = n + 1) : P71.need n i = 1
+'P71.need_middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.tight_left {n i m : ℕ} {E : P71.Edges} (hf : P71.Feasible n m E) (hi : i ∈ P71.levels n)
+  (ht : (P71.long n i E).card = P71.cap n m i) (ha : 2 * i ≤ n) : (i, n) ∈ E
+'P71.tight_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.tight_right {n i m : ℕ} {E : P71.Edges} (hf : P71.Feasible n m E) (hi : i ∈ P71.levels n)
+  (ht : (P71.long n i E).card = P71.cap n m i) (ha : 2 * i ≤ n) : (1, n - i + 1) ∈ E
+'P71.tight_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.tight_ends {n i m : ℕ} {E : P71.Edges} (hf : P71.Feasible n m E) (hi : i ∈ P71.levels n)
+  (ht : (P71.long n i E).card = P71.cap n m i) : P71.need n i ≤ Finset.card (E ∩ P71.layer n i ∩ P71.ends n i)
+'P71.tight_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.pattern_ends {n i m : ℕ} {E : P71.Edges} (hp : P71.Pattern n m E) (hi : i ∈ P71.levels n) (ha : 2 * i ≤ n) :
+  (i, n) ∈ E ∧ (1, n - i + 1) ∈ E
+'P71.pattern_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.pattern_linked {n m : ℕ} {E : P71.Edges} (hn : 2 ≤ n) (hp : P71.Pattern n m E) : P71.Linked n E
+'P71.pattern_linked' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.weight_le {n m : ℕ} {E : P71.Edges} (hf : P71.Feasible n m E) : P71.weight E ≤ P71.value n m
+'P71.weight_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.equality_iff {n m : ℕ} {E : P71.Edges} (hf : P71.Feasible n m E) :
+  P71.weight E = P71.value n m ↔ ∀ i ∈ P71.levels n, (P71.long n i E).card = P71.cap n m i
+'P71.equality_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.winner_pattern {n m : ℕ} {E : P71.Edges} (hw : P71.Winner n m E) : P71.Pattern n m E
+'P71.winner_pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.pattern_saturates {n m i : ℕ} {E : P71.Edges} (hp : P71.Pattern n m E) (hi : i < n) :
+  (P71.long n i E).card = P71.cap n m i
+'P71.pattern_saturates' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.pattern_winner {n m : ℕ} {E : P71.Edges} (hn : 2 ≤ n) (hm : m ≤ n.choose 2) (hp : P71.Pattern n m E) :
+  P71.Winner n m E
+'P71.pattern_winner' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.winner_iff {n m : ℕ} {E : P71.Edges} (hn : 2 ≤ n) (hm : m ≤ n.choose 2) : P71.Winner n m E ↔ P71.Pattern n m E
+'P71.winner_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.choices : ℕ → ℕ → ℕ → Finset P71.Edges :=
+fun n m i => {S ∈ Finset.powersetCard (P71.quota n m i) (P71.layer n i) | P71.need n i ≤ Finset.card (S ∩ P71.ends n i)}
+'P71.choices' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.mem_choices {n m i : ℕ} {S : P71.Edges} : S ∈ P71.choices n m i ↔ P71.Rule n m i S
+'P71.mem_choices' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.choices_nonempty {n m i : ℕ} (hm : n - 1 ≤ m) (hi : i ∈ P71.levels n) : (P71.choices n m i).Nonempty
+'P71.choices_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def P71.Profile : ℕ → ℕ → Type :=
+fun n m => (j : ↥(P71.levels n)) → ↥(P71.choices n m ↑j)
+'P71.Profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.join : {n m : ℕ} → P71.Profile n m → P71.Edges :=
+fun {n m} p => (P71.levels n).attach.biUnion fun j => ↑(p j)
+'P71.join' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.join_space {n m : ℕ} (p : P71.Profile n m) : P71.join p ⊆ P71.space n
+'P71.join_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.joined_slice {n m : ℕ} (p : P71.Profile n m) (j : ↥(P71.levels n)) : P71.join p ∩ P71.layer n ↑j = ↑(p j)
+'P71.joined_slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.join_pattern {n m : ℕ} (p : P71.Profile n m) : P71.Pattern n m (P71.join p)
+'P71.join_pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.readProfile : {n m : ℕ} → {E : P71.Edges} → P71.Pattern n m E → P71.Profile n m :=
+fun {n m} {E} hp j => ⟨E ∩ P71.layer n ↑j, ⋯⟩
+'P71.readProfile' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.join_read {n m : ℕ} {E : P71.Edges} (hp : P71.Pattern n m E) : P71.join (P71.readProfile hp) = E
+'P71.join_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.profileEquiv : {n m : ℕ} → 2 ≤ n → m ≤ n.choose 2 → { E // P71.Winner n m E } ≃ P71.Profile n m :=
+fun {n m} hn hm =>
+  { toFun := fun E => P71.readProfile ⋯, invFun := fun p => ⟨P71.join p, ⋯⟩, left_inv := ⋯, right_inv := ⋯ }
+'P71.profileEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.exists_winner {n m : ℕ} (hn : 2 ≤ n) (hm : n - 1 ≤ m) (hu : m ≤ n.choose 2) : ∃ E, P71.Winner n m E
+'P71.exists_winner' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.optimum {n m : ℕ} (hn : 2 ≤ n) (hm : n - 1 ≤ m) (hu : m ≤ n.choose 2) :
+  IsGreatest {z | ∃ E, P71.Feasible n m E ∧ P71.weight E = z} (P71.value n m)
+'P71.optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.maximizer_iff {n m : ℕ} {E : P71.Edges} (hn : 2 ≤ n) (hm : n - 1 ≤ m) (hu : m ≤ n.choose 2) :
+  (P71.Feasible n m E ∧ ∀ (F : P71.Edges), P71.Feasible n m F → P71.weight F ≤ P71.weight E) ↔ P71.Pattern n m E
+'P71.maximizer_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.split_union {A B D L : P71.Edges} (ha : A ⊆ D) (hb : B ⊆ L \ D) : (A ∪ B) ∩ D = A ∧ (A ∪ B) \ D = B
+'P71.split_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.fixed_end_count {D L : P71.Edges} (hd : D ⊆ L) {t d j : ℕ} (hj : j ∈ Finset.Icc d (min (Finset.card D) t)) :
+  {S ∈ {S ∈ Finset.powersetCard t L | d ≤ Finset.card (S ∩ D)} | Finset.card (S ∩ D) = j}.card =
+    (Finset.card D).choose j * (Finset.card L - Finset.card D).choose (t - j)
+'P71.fixed_end_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.factor : ℕ → ℕ → ℕ → ℕ :=
+fun n m i =>
+  ∑ j ∈ Finset.Icc (P71.need n i) (min (min 2 i) (P71.quota n m i)),
+    (min 2 i).choose j * (i - min 2 i).choose (P71.quota n m i - j)
+'P71.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.count : ℕ → ℕ → ℕ :=
+fun n m => ∏ i ∈ P71.levels n, P71.factor n m i
+'P71.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.choices_card {n i : ℕ} (m : ℕ) (hi : i ∈ P71.levels n) : (P71.choices n m i).card = P71.factor n m i
+'P71.choices_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.maximizers : ℕ → ℕ → Finset P71.Edges :=
+fun n m =>
+  {E ∈ Finset.powerset (P71.space n) |
+    P71.Feasible n m E ∧ ∀ (F : P71.Edges), P71.Feasible n m F → P71.weight F ≤ P71.weight E}
+'P71.maximizers' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.mem_maximizers {n m : ℕ} {E : P71.Edges} :
+  E ∈ P71.maximizers n m ↔ P71.Feasible n m E ∧ ∀ (F : P71.Edges), P71.Feasible n m F → P71.weight F ≤ P71.weight E
+'P71.mem_maximizers' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.maxProfileEquiv : {n m : ℕ} → 2 ≤ n → n - 1 ≤ m → m ≤ n.choose 2 → ↥(P71.maximizers n m) ≃ P71.Profile n m :=
+fun {n m} hn hm hu => (Equiv.subtypeEquivRight ⋯).trans (P71.profileEquiv hn hu)
+'P71.maxProfileEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.count_maximizers {n m : ℕ} (hn : 2 ≤ n) (hm : n - 1 ≤ m) (hu : m ≤ n.choose 2) :
+  (P71.maximizers n m).card = P71.count n m
+'P71.count_maximizers' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.Room : P71.Edges → P71.Edges → P71.Edges → ℕ → ℕ → Prop :=
+fun D F W t d =>
+  Finset.card F ≤ t ∧ t ≤ Finset.card W ∧ d ≤ Finset.card (W ∩ D) ∧ Finset.card F + d ≤ t + Finset.card (F ∩ D)
+'P71.Room' depends on axioms: [propext, Quot.sound]
+P71.room_iff {D F W : P71.Edges} {t d : ℕ} (hfw : F ⊆ W) :
+  P71.Room D F W t d ↔ ∃ S, F ⊆ S ∧ S ⊆ W ∧ Finset.card S = t ∧ d ≤ Finset.card (S ∩ D)
+'P71.room_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.extend_iff {n m : ℕ} {F W : P71.Edges} (hn : 2 ≤ n) (hm : n - 1 ≤ m) (hu : m ≤ n.choose 2) (hfw : F ⊆ W)
+  (hw : W ⊆ P71.space n) :
+  (∃ E ∈ P71.maximizers n m, F ⊆ E ∧ E ⊆ W) ↔
+    ∀ i ∈ P71.levels n, P71.Room (P71.ends n i) (F ∩ P71.layer n i) (W ∩ P71.layer n i) (P71.quota n m i) (P71.need n i)
+'P71.extend_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.prefix_iff {n m k : ℕ} {F : P71.Edges} (hn : 2 ≤ n) (hm : n - 1 ≤ m) (hu : m ≤ n.choose 2)
+  (hf : F ⊆ P71.long n k (P71.space n)) :
+  (∃ E ∈ P71.maximizers n m, P71.long n k E = F) ↔ ∀ i ∈ P71.levels n, i ≤ k → P71.Rule n m i (F ∩ P71.layer n i)
+'P71.prefix_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def P71.Labeling.{u_2} : Type u_2 → ℕ → Type (max 0 u_2) :=
+fun V n => V ≃ ↥(P71.vertices n)
+'P71.Labeling' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.pos.{u_1} : {n : ℕ} → {V : Type u_1} → P71.Labeling V n → V → ℕ :=
+fun {n} {V} σ x => ↑(σ x)
+'P71.pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.pos_inj.{u_1} {n : ℕ} {V : Type u_1} (σ : P71.Labeling V n) : Function.Injective (P71.pos σ)
+'P71.pos_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.pos_mem.{u_1} {n : ℕ} {V : Type u_1} (σ : P71.Labeling V n) (x : V) : P71.pos σ x ∈ P71.vertices n
+'P71.pos_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.pos_surj.{u_1} {n : ℕ} {V : Type u_1} (σ : P71.Labeling V n) {i : ℕ} (hi : i ∈ P71.vertices n) :
+  ∃ x, P71.pos σ x = i
+'P71.pos_surj' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.code.{u_1} : {n : ℕ} → {V : Type u_1} → P71.Labeling V n → Sym2 V → P71.Edge :=
+fun {n} {V} σ => Sym2.lift ⟨fun x y => (min (P71.pos σ x) (P71.pos σ y), max (P71.pos σ x) (P71.pos σ y)), ⋯⟩
+'P71.code' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.code_pair.{u_1} {n : ℕ} {V : Type u_1} (σ : P71.Labeling V n) (x y : V) :
+  P71.code σ s(x, y) = (min (P71.pos σ x) (P71.pos σ y), max (P71.pos σ x) (P71.pos σ y))
+'P71.code_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.code_injective.{u_1} {n : ℕ} {V : Type u_1} (σ : P71.Labeling V n) : Function.Injective (P71.code σ)
+'P71.code_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.distance.{u_1} : {n : ℕ} → {V : Type u_1} → P71.Labeling V n → Sym2 V → ℕ :=
+fun {n} {V} σ => Sym2.lift ⟨fun x y => (↑(P71.pos σ x) - ↑(P71.pos σ y)).natAbs, ⋯⟩
+'P71.distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.code_span.{u_1} {n : ℕ} {V : Type u_1} (σ : P71.Labeling V n) (a : Sym2 V) :
+  P71.span (P71.code σ a) = P71.distance σ a
+'P71.code_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.recover.{u_1} : {n : ℕ} → {V : Type u_1} → P71.Labeling V n → P71.Edges → SimpleGraph V :=
+fun {n} {V} σ E => SimpleGraph.fromRel fun x y => P71.code σ s(x, y) ∈ E
+'P71.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.recover_adj.{u_1} {n : ℕ} {V : Type u_1} (σ : P71.Labeling V n) (E : P71.Edges) (x y : V) :
+  (P71.recover σ E).Adj x y ↔ x ≠ y ∧ P71.code σ s(x, y) ∈ E
+'P71.recover_adj' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.code_color.{u_1} {n : ℕ} {V : Type u_1} (σ : P71.Labeling V n) (f : ℕ → ℕ) (x y : V) :
+  f (P71.code σ s(x, y)).1 = f (P71.code σ s(x, y)).2 ↔ f (P71.pos σ x) = f (P71.pos σ y)
+'P71.code_color' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.constant_along_walk.{u_1} {V : Type u_1} {G : SimpleGraph V} {x y : V} (h : G.Reachable x y) (c : V → ℕ)
+  (hc : ∀ (a b : V), G.Adj a b → c a = c b) : c x = c y
+'P71.constant_along_walk' depends on axioms: [propext]
+def P71.edgeList.{u_1} : {V : Type u_1} → [Fintype V] → SimpleGraph V → Finset (Sym2 V) :=
+fun {V} [Fintype V] G => G.edgeFinset
+'P71.edgeList' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.edgeList_mem.{u_1} {V : Type u_1} [Fintype V] {G : SimpleGraph V} {x y : V} : s(x, y) ∈ P71.edgeList G ↔ G.Adj x y
+'P71.edgeList_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.place.{u_1} : {n : ℕ} → {V : Type u_1} → [Fintype V] → P71.Labeling V n → SimpleGraph V → P71.Edges :=
+fun {n} {V} [Fintype V] σ G => Finset.image (P71.code σ) (P71.edgeList G)
+'P71.place' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.arrangement.{u_1} : {n : ℕ} → {V : Type u_1} → [Fintype V] → P71.Labeling V n → SimpleGraph V → ℕ :=
+fun {n} {V} [Fintype V] σ G => ∑ e ∈ P71.edgeList G, P71.distance σ e
+'P71.arrangement' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.place_edge.{u_1} {n : ℕ} {V : Type u_1} [Fintype V] {σ : P71.Labeling V n} {G : SimpleGraph V} {x y : V} :
+  P71.code σ s(x, y) ∈ P71.place σ G ↔ G.Adj x y
+'P71.place_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.place_cases.{u_1} {n : ℕ} {V : Type u_1} [Fintype V] {σ : P71.Labeling V n} {G : SimpleGraph V} {e : P71.Edge}
+  (h : e ∈ P71.place σ G) : ∃ x y, G.Adj x y ∧ P71.code σ s(x, y) = e
+'P71.place_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.place_space.{u_1} {n : ℕ} {V : Type u_1} [Fintype V] (σ : P71.Labeling V n) (G : SimpleGraph V) :
+  P71.place σ G ⊆ P71.space n
+'P71.place_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.place_card.{u_1} {n : ℕ} {V : Type u_1} [Fintype V] (σ : P71.Labeling V n) (G : SimpleGraph V) :
+  Finset.card (P71.place σ G) = (P71.edgeList G).card
+'P71.place_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.place_weight.{u_1} {n : ℕ} {V : Type u_1} [Fintype V] (σ : P71.Labeling V n) (G : SimpleGraph V) :
+  P71.weight (P71.place σ G) = P71.arrangement σ G
+'P71.place_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.recover_place.{u_1} {n : ℕ} {V : Type u_1} [Fintype V] (σ : P71.Labeling V n) (G : SimpleGraph V) :
+  P71.recover σ (P71.place σ G) = G
+'P71.recover_place' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.place_recover.{u_1} {n : ℕ} {V : Type u_1} [Fintype V] (σ : P71.Labeling V n) {E : P71.Edges}
+  (he : E ⊆ P71.space n) : P71.place σ (P71.recover σ E) = E
+'P71.place_recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.linked_iff.{u_1} {n : ℕ} {V : Type u_1} [Fintype V] (hn : 2 ≤ n) (σ : P71.Labeling V n) (G : SimpleGraph V) :
+  P71.Linked n (P71.place σ G) ↔ G.Connected
+'P71.linked_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.place_feasible.{u_1} {n m : ℕ} {V : Type u_1} [Fintype V] (hn : 2 ≤ n) (σ : P71.Labeling V n) (G : SimpleGraph V) :
+  P71.Feasible n m (P71.place σ G) ↔ (P71.edgeList G).card = m ∧ G.Connected
+'P71.place_feasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.labeled_optimum.{u_1} {n m : ℕ} {V : Type u_1} [Fintype V] (hn : 2 ≤ n) (hm : n - 1 ≤ m) (hu : m ≤ n.choose 2)
+  (σ : P71.Labeling V n) :
+  IsGreatest {z | ∃ G τ, (P71.edgeList G).card = m ∧ G.Connected ∧ P71.arrangement τ G = z} (P71.value n m)
+'P71.labeled_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.labeled_equality.{u_1} {n m : ℕ} {V : Type u_1} [Fintype V] (hn : 2 ≤ n) (hu : m ≤ n.choose 2)
+  (σ : P71.Labeling V n) (G : SimpleGraph V) :
+  (P71.edgeList G).card = m ∧ G.Connected ∧ P71.arrangement σ G = P71.value n m ↔ P71.Pattern n m (P71.place σ G)
+'P71.labeled_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.space_card {n : ℕ} (hn : 2 ≤ n) : Finset.card (P71.space n) = n.choose 2
+'P71.space_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.domain_iff {n m : ℕ} (hn : 2 ≤ n) : (∃ E, P71.Feasible n m E) ↔ n - 1 ≤ m ∧ m ≤ n * (n - 1) / 2
+'P71.domain_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.tri_eq (i : ℕ) : P71.tri i = i * (i + 1) / 2
+'P71.tri_eq' depends on axioms: [propext]
+P71.value_formula (n m : ℕ) : P71.value n m = ∑ i ∈ Finset.Icc 1 (n - 1), min (i * (i + 1) / 2) (m - (n - 2 * i))
+'P71.value_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.tree_cap (n i : ℕ) : P71.cap n (n - 1) i = P71.rankAt n i
+'P71.tree_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.tree_quota (n i : ℕ) : P71.quota n (n - 1) i = P71.need n i
+'P71.tree_quota' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.tree_factor {n i : ℕ} (hi : i ∈ P71.levels n) : P71.factor n (n - 1) i = if 2 * i = n + 1 then 2 else 1
+'P71.tree_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.tree_count {n : ℕ} (hn : 2 ≤ n) : P71.count n (n - 1) = if n % 2 = 1 then 2 else 1
+'P71.tree_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.full_structure {n : ℕ} (hn : 2 ≤ n) : P71.maximizers n (n.choose 2) = {P71.space n}
+'P71.full_structure' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.icc_step (i : ℕ) : Finset.Icc 1 (i + 1) = insert (i + 1) (Finset.Icc 1 i)
+'P71.icc_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.sum_tri (k : ℕ) : ∑ i ∈ Finset.Icc 1 k, P71.tri i = (k + 2).choose 3
+'P71.sum_tri' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.complete_value {n : ℕ} (hn : 2 ≤ n) : P71.value n (n.choose 2) = (n + 1).choose 3
+'P71.complete_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.complete_count {n : ℕ} (hn : 2 ≤ n) : P71.count n (n.choose 2) = 1
+'P71.complete_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.sum_odd (k : ℕ) : ∑ i ∈ Finset.Icc 1 k, (2 * i - 1) = k * k
+'P71.sum_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.tree_split {n : ℕ} (hn : 2 ≤ n) : P71.value n (n - 1) = n / 2 * (n / 2) + (n - 1 - n / 2) * (n - 1)
+'P71.tree_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.tree_value {n : ℕ} (hn : 2 ≤ n) : P71.value n (n - 1) = (3 * (n - 1) ^ 2 + 1) / 4
+'P71.tree_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.tri_ge_twice {i : ℕ} (hi : 3 ≤ i) : 2 * i ≤ P71.tri i
+'P71.tri_ge_twice' depends on axioms: [propext, Quot.sound]
+P71.one_more_cap {n : ℕ} (hn : 5 ≤ n) (i : ℕ) : P71.cap n n i = P71.rankAt n i + if 3 ≤ i then 1 else 0
+'P71.one_more_cap' depends on axioms: [propext, Quot.sound]
+P71.one_more_value {n : ℕ} (hn : 5 ≤ n) : P71.value n n = P71.value n (n - 1) + (n - 3)
+'P71.one_more_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.one_more_quota {n : ℕ} (hn : 5 ≤ n) (i : ℕ) : P71.quota n n i = P71.need n i + if i = 3 then 1 else 0
+'P71.one_more_quota' depends on axioms: [propext, Quot.sound]
+P71.one_more_count {n : ℕ} (hn : 6 ≤ n) : P71.count n n = P71.count n (n - 1)
+'P71.one_more_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.two_positions : P71.value 2 1 = 1 ∧ P71.count 2 1 = 1
+'P71.two_positions' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.five_positions : P71.value 5 5 = 14 ∧ P71.count 5 5 = 3
+'P71.five_positions' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.quota_extra {n m i : ℕ} (hm : n - 1 ≤ m) (hi : i ∈ P71.levels n) :
+  P71.quota n m i =
+    P71.need n i +
+      (min (m + 1 - n) (P71.tri i - P71.rankAt n i) - min (m + 1 - n) (P71.tri (i - 1) - P71.rankAt n (i - 1)))
+'P71.quota_extra' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.room_open {D F W : P71.Edges} {t d : ℕ} (hfw : F ⊆ W) :
+  P71.Room D F W t d ↔
+    Finset.card F ≤ t ∧
+      t - Finset.card F ≤ Finset.card (W \ F) ∧
+        d - Finset.card (F ∩ D) ≤ min (t - Finset.card F) (Finset.card (W \ F ∩ D))
+'P71.room_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.solution {n m : ℕ} (hn : 2 ≤ n) (hm : n - 1 ≤ m) (hu : m ≤ n * (n - 1) / 2) :
+  IsGreatest {z | ∃ E, P71.Feasible n m E ∧ P71.weight E = z}
+      (∑ i ∈ Finset.Icc 1 (n - 1), min (i * (i + 1) / 2) (m - (n - 2 * i))) ∧
+    (∀ (E : P71.Edges),
+        E ∈ P71.maximizers n m ↔
+          E ⊆ P71.space n ∧
+            ∀ i ∈ P71.levels n,
+              Finset.card (E ∩ P71.layer n i) = P71.quota n m i ∧
+                P71.need n i ≤ Finset.card (E ∩ P71.layer n i ∩ P71.ends n i)) ∧
+      (P71.maximizers n m).card =
+        ∏ i ∈ P71.levels n,
+          ∑ j ∈ Finset.Icc (P71.need n i) (min (min 2 i) (P71.quota n m i)),
+            (min 2 i).choose j * (i - min 2 i).choose (P71.quota n m i - j)
+'P71.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.MainStatement : Prop :=
+∀ {n m : ℕ},
+  2 ≤ n →
+    n - 1 ≤ m →
+      m ≤ n * (n - 1) / 2 →
+        IsGreatest {z | ∃ E, P71.Feasible n m E ∧ P71.weight E = z}
+            (∑ i ∈ Finset.Icc 1 (n - 1), min (i * (i + 1) / 2) (m - (n - 2 * i))) ∧
+          (∀ (E : P71.Edges),
+              E ∈ P71.maximizers n m ↔
+                E ⊆ P71.space n ∧
+                  ∀ i ∈ P71.levels n,
+                    Finset.card (E ∩ P71.layer n i) = P71.quota n m i ∧
+                      P71.need n i ≤ Finset.card (E ∩ P71.layer n i ∩ P71.ends n i)) ∧
+            (P71.maximizers n m).card =
+              ∏ i ∈ P71.levels n,
+                ∑ j ∈ Finset.Icc (P71.need n i) (min (min 2 i) (P71.quota n m i)),
+                  (min 2 i).choose j * (i - min 2 i).choose (P71.quota n m i - j)
+'P71.MainStatement' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.ExtensionStatement : Prop :=
+∀ {n m : ℕ} {F W : P71.Edges},
+  2 ≤ n →
+    n - 1 ≤ m →
+      m ≤ n.choose 2 →
+        F ⊆ W →
+          W ⊆ P71.space n →
+            ((∃ E ∈ P71.maximizers n m, F ⊆ E ∧ E ⊆ W) ↔
+              ∀ i ∈ P71.levels n,
+                P71.Room (P71.ends n i) (F ∩ P71.layer n i) (W ∩ P71.layer n i) (P71.quota n m i) (P71.need n i))
+'P71.ExtensionStatement' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P71.LabelStatement.{u_1} : Prop :=
+∀ {n m : ℕ} {V : Type u_1} [inst : Fintype V],
+  2 ≤ n →
+    m ≤ n.choose 2 →
+      ∀ (σ : P71.Labeling V n) (G : SimpleGraph V),
+        (P71.edgeList G).card = m ∧ G.Connected ∧ P71.arrangement σ G = P71.value n m ↔ P71.Pattern n m (P71.place σ G)
+'P71.LabelStatement' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem P71.main_checked : P71.MainStatement :=
+fun {n m} hn hm hu => P71.solution hn hm hu
+'P71.main_checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem P71.extension_checked : P71.ExtensionStatement :=
+fun {n m} {F W} hn hm hu hf hw => P71.extend_iff hn hm hu hf hw
+'P71.extension_checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem P71.labels_checked.{u_1} : P71.LabelStatement :=
+fun {n m} {V} [Fintype V] hn hu σ G => P71.labeled_equality hn hu σ G
+'P71.labels_checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.fixed_graph.{u_1} {n m : ℕ} {V : Type u_1} [Fintype V] (G : SimpleGraph V) (hn : 2 ≤ n) (hm : n - 1 ≤ m)
+  (hu : m ≤ n.choose 2) (hc : (P71.edgeList G).card = m) (hg : G.Connected) :
+  IsGreatest {z | ∃ σ, P71.arrangement σ G = z} (P71.value n m) ↔ ∃ σ, P71.Pattern n m (P71.place σ G)
+'P71.fixed_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.free_layer {n : ℕ} {F R : P71.Edges} {i : ℕ} (hi : i ∈ P71.levels n) :
+  (P71.space n \ R ∩ P71.layer n i) \ (F ∩ P71.layer n i) = P71.layer n i \ (F ∪ R)
+'P71.free_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+P71.free_edges {n m : ℕ} {F R : P71.Edges} (hn : 2 ≤ n) (hm : n - 1 ≤ m) (hu : m ≤ n.choose 2) (hf : F ⊆ P71.space n)
+  (_hr : R ⊆ P71.space n) (hfr : Disjoint F R) :
+  (∃ E ∈ P71.maximizers n m, F ⊆ E ∧ Disjoint E R) ↔
+    ∀ i ∈ P71.levels n,
+      have Fi := F ∩ P71.layer n i;
+      have Wi := P71.layer n i \ (F ∪ R);
+      Finset.card Fi ≤ P71.quota n m i ∧
+        P71.quota n m i - Finset.card Fi ≤ Finset.card Wi ∧
+          P71.need n i - Finset.card (Fi ∩ P71.ends n i) ≤
+            min (P71.quota n m i - Finset.card Fi) (Finset.card (Wi ∩ P71.ends n i))
+'P71.free_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+exit 0
+2026-12-27T14:19:15.359039+00:00 lake --no-cache --wfail --packages=.lake/views.json env lean -j1 -DwarningAsError=true ../tests/Controls.lean
+
+exit 0
+2026-12-27T14:19:16.466657+00:00 python3 -IB ../audit.py ../results/types.txt
+rejected reordered
+rejected missing
+rejected duplicate
+rejected truncated
+rejected unexpected
+rejected wrong target
+rejected wrong header
+rejected trailing
+OK 157 ordered declarations, multiline, ['Classical.choice', 'Quot.sound', 'propext']
+
+exit 0
+2026-12-27T14:19:16.512401+00:00 python3 -IB ../replay.py
+boundaries K2 = 1, K5 = 20
+fixed 13,14,15,25 weight 12 connected True
+fixed 14,15,24,25 weight 12 connected False
+fixed 14,15,25,35 weight 12 connected True
+fixed 13,14,15,24,25 weight 14 connected True
+fixed 13,14,15,25,35 weight 14 connected True
+fixed 14,15,24,25,35 weight 14 connected True
+mutation reflection quotient 2 -> 1
+mutation cross-leaf only 3 -> 2 lost 13,14,15,25,35
+mutation pay per optimal-tree witness 3 -> 4 [1, 1, 2]
+mutation pay per spanning tree 3 -> 11 [3, 4, 4]
+mutation omit midpoint condition: same length 12, isolated 3
+mutation require one of the two even ends: same length 19, isolated 3
+mutation drop connectivity: top six 28, isolated 4, connected optimum 27
+PASS designated controls only
+(2, 1) (1, 1) reconstructed 12
+(5, 4) (12, 2) reconstructed 13,14,15,25
+(5, 5) (14, 3) reconstructed 13,14,15,24,25
+(5, 10) (20, 1) reconstructed 12,13,14,15,23,24,25,34,35,45
+(6, 5) (19, 1) reconstructed 14,15,16,26,36
+(7, 6) (27, 2) reconstructed 14,15,16,17,27,37
+PASS values, two count formulas, direct witnesses, prefix decisions
+
+exit 0
